@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "moonpark:block/crt_tv"
+    },
+    "facing=east": {
+      "model": "moonpark:block/crt_tv",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "moonpark:block/crt_tv",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "moonpark:block/crt_tv",
+      "y": 270
+    }
+  }
+}
