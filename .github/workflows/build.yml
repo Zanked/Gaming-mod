@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
+          printf "difficulty=peaceful\nonline-mode=false\nspawn-protection=0\n" > run/server.properties
           ./gradlew runServer --no-daemon > server.log 2>&1 &
           for i in $(seq 1 300); do
             if grep -q "Done (" server.log; then echo "SERVER STARTED OK"; break; fi
@@ -42,6 +43,21 @@ jobs:
           tail -n 60 server.log
           grep -q "Done (" server.log
 
+      - name: Client self-test (real Minecraft client, software OpenGL)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          mkdir -p run/saves
+          rm -rf run/saves/selftest
+          cp -r run/world run/saves/selftest
+          printf "onboardAccessibility:false\npauseOnLostFocus:false\nskipMultiplayerWarning:true\ntutorialStep:none\njoinedFirstServer:true\nnarrator:0\nsoundCategory_master:0.0\nrenderDistance:4\nsimulationDistance:5\n" > run/options.txt
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runSelftest --no-daemon > client.log 2>&1 || true
+          grep -E "SELFTEST|moonpark|Exception|ERROR" client.log | grep -v DEBUG | head -n 80 || true
+          ls -la run/moonpark_selftest_*.png
+          grep -q "SELFTEST finished" client.log
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,6 +66,9 @@ jobs:
           path: |
             build.log
             server.log
+            client.log
+            run/logs/latest.log
+            run/moonpark_selftest_*.png
 
       - name: Upload jar
         uses: actions/upload-artifact@v4

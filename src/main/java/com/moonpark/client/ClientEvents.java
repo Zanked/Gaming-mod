@@ -63,6 +63,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void onTick(ClientTickEvent.Post event) {
             ClientGame.tick();
+            SelfTest.tick();
         }
 
         @SubscribeEvent
